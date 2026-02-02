@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>Pong Game</title>
+  <style>
+    body {
+      margin: 0;
+      background: #111;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    canvas {
+      background: #000;
+      border: 2px solid #fff;
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="game" width="800" height="400"></canvas>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+// ===== 設定 =====
+const paddleWidth = 10;
+const paddleHeight = 80;
+const ballSize = 10;
+
+// 左パドル
+const leftPaddle = {
+  x: 10,
+  y: canvas.height / 2 - paddleHeight / 2,
+  score: 0
+};
+
+// 右パドル
+const rightPaddle = {
+  x: canvas.width - paddleWidth - 10,
+  y: canvas.height / 2 - paddleHeight / 2,
+  score: 0
+};
+
+// ボール
+const ball = {
+  x: canvas.width / 2,
+  y: canvas.height / 2,
+  vx: 5,
+  vy: 3
+};
+
+// キー入力
+const keys = {};
+document.addEventListener("keydown", e => keys[e.key] = true);
+document.addEventListener("keyup", e => keys[e.key] = false);
+
+// ===== 描画 =====
+function drawRect(x, y, w, h) {
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(x, y, w, h);
+}
+
+function drawBall() {
+  ctx.fillStyle = "#fff";
+  ctx.beginPath();
+  ctx.arc(ball.x, ball.y, ballSize, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawScore() {
+  ctx.font = "30px Arial";
+  ctx.fillText(leftPaddle.score, canvas.width / 4, 40);
+  ctx.fillText(rightPaddle.score, canvas.width * 3 / 4, 40);
+}
+
+// ===== 更新処理 =====
+function update() {
+  // パドル操作
+  if (keys["w"] && leftPaddle.y > 0) leftPaddle.y -= 6;
+  if (keys["s"] && leftPaddle.y < canvas.height - paddleHeight) leftPaddle.y += 6;
+
+  if (keys["ArrowUp"] && rightPaddle.y > 0) rightPaddle.y -= 6;
+  if (keys["ArrowDown"] && rightPaddle.y < canvas.height - paddleHeight) rightPaddle.y += 6;
+
+  // ボール移動
+  ball.x += ball.vx;
+  ball.y += ball.vy;
+
+  // 上下反射
+  if (ball.y < 0 || ball.y > canvas.height) {
+    ball.vy *= -1;
+  }
+
+  // 左パドル衝突
+  if (
+    ball.x < leftPaddle.x + paddleWidth &&
+    ball.y > leftPaddle.y &&
+    ball.y < leftPaddle.y + paddleHeight
+  ) {
+    ball.vx *= -1;
+  }
+
+  // 右パドル衝突
+  if (
+    ball.x > rightPaddle.x &&
+    ball.y > rightPaddle.y &&
+    ball.y < rightPaddle.y + paddleHeight
+  ) {
+    ball.vx *= -1;
+  }
+
+  // 得点判定
+  if (ball.x < 0) {
+    rightPaddle.score++;
+    resetBall();
+  }
+  if (ball.x > canvas.width) {
+    leftPaddle.score++;
+    resetBall();
+  }
+}
+
+function resetBall() {
+  ball.x = canvas.width / 2;
+  ball.y = canvas.height / 2;
+  ball.vx = -ball.vx;
+  ball.vy = 3 * (Math.random() > 0.5 ? 1 : -1);
+}
+
+// ===== メインループ =====
+function loop() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  drawRect(leftPaddle.x, leftPaddle.y, paddleWidth, paddleHeight);
+  drawRect(rightPaddle.x, rightPaddle.y, paddleWidth, paddleHeight);
+  drawBall();
+  drawScore();
+
+  update();
+  requestAnimationFrame(loop);
+}
+
+loop();
+</script>
+
+</body>
+</html>
